@@ -1,14 +1,16 @@
 # Sola Clerk — Downloads
 
-**Download the latest Windows installer:**  
-https://github.com/markiyanm/sola-clerk-releases/releases/download/v0.1.0/Sola.Clerk_0.1.0_x64-setup.exe
+**Download page (always current):** https://markiyanm.github.io/sola-clerk-releases/
 
-| File | Purpose |
+**Latest release (all platforms):** https://github.com/markiyanm/sola-clerk-releases/releases/latest
+
+| Where | What you get |
 | --- | --- |
-| [Sola.Clerk_0.1.0_x64-setup.exe](https://github.com/markiyanm/sola-clerk-releases/releases/download/v0.1.0/Sola.Clerk_0.1.0_x64-setup.exe) | Recommended installer (most users) |
-| [Sola.Clerk_0.1.0_x64_en-US.msi](https://github.com/markiyanm/sola-clerk-releases/releases/download/v0.1.0/Sola.Clerk_0.1.0_x64_en-US.msi) | MSI for managed / enterprise installs |
+| [Download page](https://markiyanm.github.io/sola-clerk-releases/) | Direct links to the latest Windows installer (.exe / .msi), macOS and Linux builds |
+| [Latest release](https://github.com/markiyanm/sola-clerk-releases/releases/latest) | All artifacts and release notes |
+| [All releases](https://github.com/markiyanm/sola-clerk-releases/releases) | Version history |
 
-**All releases:** https://github.com/markiyanm/sola-clerk-releases/releases
+Installer file names are versioned (e.g. `Sola.Clerk_X.Y.Z_x64-setup.exe`), so this README intentionally links to the release pages instead of specific files — the links above always point at the newest version.
 
 ---
 
