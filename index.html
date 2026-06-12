@@ -12,24 +12,107 @@
     a.btn.secondary { background: #eee; color: #111; }
     a.btn:hover { opacity: 0.9; }
     .note { margin-top: 2rem; padding: 1rem; background: #f6f6f6; border-radius: 8px; font-size: 0.95rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #eee; font-size: 0.95rem; }
   </style>
 </head>
 <body>
   <h1>Sola Clerk</h1>
   <p class="sub">Point-of-sale desktop app for Sola merchants.</p>
 
-  <p><strong>Latest version: v0.1.0</strong> (Windows 64-bit)</p>
+  <p id="version"><strong>Latest version: loading…</strong></p>
 
-  <p>
-    <a class="btn" href="https://github.com/markiyanm/sola-clerk-releases/releases/download/v0.1.0/Sola.Clerk_0.1.0_x64-setup.exe">Download installer (.exe)</a>
-    <a class="btn secondary" href="https://github.com/markiyanm/sola-clerk-releases/releases/download/v0.1.0/Sola.Clerk_0.1.0_x64_en-US.msi">Download MSI</a>
+  <p id="primary-buttons">
+    <a class="btn" href="https://github.com/markiyanm/sola-clerk-releases/releases/latest">View latest release</a>
   </p>
+
+  <div id="other-downloads"></div>
 
   <p><a href="https://github.com/markiyanm/sola-clerk-releases/releases">All releases &amp; release notes</a></p>
 
   <div class="note">
-    Installed copies check for updates automatically at startup.
-    macOS and Linux builds will appear here when CI releases are enabled.
+    Installed copies check for updates automatically and show an
+    <em>Update available</em> button in the app when a new version is out.
   </div>
+
+  <script>
+    // Render download links for the latest release so this page never goes
+    // stale when a new version ships. Falls back to the static release link
+    // above if the GitHub API is unreachable. Built with DOM methods (no
+    // innerHTML) since asset names come from the API response.
+    (async () => {
+      try {
+        const res = await fetch("https://api.github.com/repos/markiyanm/sola-clerk-releases/releases/latest");
+        if (!res.ok) return;
+        const release = await res.json();
+        const version = String(release.tag_name || "").replace(/^v/, "");
+
+        const versionEl = document.getElementById("version");
+        versionEl.textContent = "";
+        const strong = document.createElement("strong");
+        strong.textContent = "Latest version: v" + version;
+        versionEl.appendChild(strong);
+
+        const assets = release.assets || [];
+        const find = (re) => assets.find((a) => re.test(a.name));
+        const makeLink = (asset, text, className) => {
+          const a = document.createElement("a");
+          if (className) a.className = className;
+          a.href = asset.browser_download_url;
+          a.textContent = text;
+          return a;
+        };
+
+        const exe = find(/x64-setup\.exe$/);
+        const msi = find(/x64.*\.msi$/);
+        if (exe || msi) {
+          const buttons = document.getElementById("primary-buttons");
+          buttons.textContent = "";
+          if (exe) buttons.appendChild(makeLink(exe, "Download for Windows (.exe)", "btn"));
+          if (msi) buttons.appendChild(makeLink(msi, "Download MSI", "btn secondary"));
+        }
+
+        const rows = [
+          [/aarch64\.dmg$/, "macOS (Apple Silicon)"],
+          [/x64\.dmg$/, "macOS (Intel)"],
+          [/\.AppImage$/, "Linux AppImage"],
+          [/\.deb$/, "Linux .deb"],
+          [/\.rpm$/, "Linux .rpm"]
+        ].flatMap(([re, label]) => {
+          const asset = find(re);
+          return asset ? [[asset, label]] : [];
+        });
+
+        if (rows.length) {
+          const table = document.createElement("table");
+          const thead = document.createElement("thead");
+          const headRow = document.createElement("tr");
+          for (const h of ["File", "Platform"]) {
+            const th = document.createElement("th");
+            th.textContent = h;
+            headRow.appendChild(th);
+          }
+          thead.appendChild(headRow);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          for (const [asset, label] of rows) {
+            const tr = document.createElement("tr");
+            const tdFile = document.createElement("td");
+            tdFile.appendChild(makeLink(asset, asset.name));
+            const tdLabel = document.createElement("td");
+            tdLabel.textContent = label;
+            tr.appendChild(tdFile);
+            tr.appendChild(tdLabel);
+            tbody.appendChild(tr);
+          }
+          table.appendChild(tbody);
+          document.getElementById("other-downloads").appendChild(table);
+        }
+      } catch {
+        // keep static fallback
+      }
+    })();
+  </script>
 </body>
 </html>
